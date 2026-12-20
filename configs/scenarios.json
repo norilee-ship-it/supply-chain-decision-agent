@@ -1,0 +1,93 @@
+{
+  "source": "simulated",
+  "version": "v1",
+  "mapping": "one_order_one_task",
+  "arrival": "hour_start",
+  "queue": "FIFO",
+  "service_hours": 4,
+  "target_service_rate": 0.95,
+  "base": {
+    "productivity": 5,
+    "regular_cap": 6,
+    "temp_cap": 4,
+    "budget": 640,
+    "backlog_cost": 2,
+    "terminal_cost": 8,
+    "demand_factor": 1
+  },
+  "shifts": {
+    "regular": {
+      "starts": [
+        0,
+        4,
+        8,
+        12,
+        16
+      ],
+      "duration": 8,
+      "break_offsets": [
+        4
+      ],
+      "cost": 80
+    },
+    "temp": {
+      "starts": [
+        0,
+        4,
+        8,
+        12,
+        16,
+        20
+      ],
+      "duration": 4,
+      "break_offsets": [],
+      "cost": 64
+    }
+  },
+  "scenarios": {
+    "base": {},
+    "low_efficiency": {
+      "productivity": 3
+    },
+    "high_efficiency": {
+      "productivity": 7
+    },
+    "no_temp": {
+      "temp_cap": 0
+    },
+    "limited_temp": {
+      "temp_cap": 2
+    },
+    "tight_budget": {
+      "budget": 512
+    },
+    "surge": {
+      "demand_factor": 1.3
+    },
+    "peak_drop": {
+      "peak_hours": [
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17
+      ],
+      "peak_factor": 0.8
+    },
+    "cheap_temp": {
+      "temp_cost": 48
+    },
+    "expensive_temp": {
+      "temp_cost": 80
+    },
+    "low_penalty": {
+      "backlog_cost": 0.5
+    },
+    "high_penalty": {
+      "backlog_cost": 5
+    }
+  }
+}
