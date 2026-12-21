@@ -22,3 +22,10 @@ reports/*/*.csv
 !reports/optimization/quantiles.csv
 !reports/optimization/crossing.csv
 !reports/optimization/importance.csv
+
+# Reviewed aggregate holdout and simulated scheduling outputs
+!reports/holdout/paired.csv
+!reports/holdout/scenarios.csv
+!reports/holdout/field_dictionary.csv
+!reports/staffing/capacity_bound.csv
+!reports/staffing/schedule.csv

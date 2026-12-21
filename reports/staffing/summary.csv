@@ -1,0 +1,14 @@
+metric,value
+days,89.0
+orders,18952.0
+on_time,8091.0
+service,0.4269206416209371
+service_upper_bound,0.7615555086534402
+planning_objective,847955.9999999979
+wages,51648.0
+waiting,651216.0
+terminal,148536.0
+tail_wages,64.0
+tail_waiting,0.0
+residual,0.0
+total_with_tail,851464.0

@@ -1,14 +1,26 @@
 # 供应链智能决策助手
 
-**v0.1.0 · 订单需求预测预发布版**　|　[English](README.md)　|　[版本说明与离线报告](https://github.com/norilee-ship-it/supply-chain-decision-agent/releases/tag/v0.1.0)
+**阶段 3.2 · 需求预测与仓库排班优化**　|　[English](README.md)　|　[复现实验](docs/reproduce.md)
 
-每天 16 时，为次日备班时应该参考多少订单量？本项目使用 Olist 公开订单，比较逐小时直接预测与先预测 4 小时总量再分配到小时两种方案。**本版完成需求预测研究**，人力排班优化和决策智能体仍在规划中。
+每天 16 时，如何为次日安排正式班与临时班？使用 Olist 订单到达记录，在模拟单仓中按小时预测需求、锁定班表，再按先进先出回放。班次、成本与人效均为模拟值。Decision Agent 仍在规划中。
 
-Python 3.13 · pandas · DuckDB · scikit-learn · LightGBM · Optuna · TreeSHAP · pytest
+Python 3.13 · pandas · DuckDB · LightGBM · Optuna · TreeSHAP · SciPy / HiGHS · pytest
+
+## 89 天的排班结果
+
+**每天都求得计划成本最优解，4 小时内完成率仍只有 42.69%。** 2018 年 6 月 1 日至 8 月 28 日共 18,952 单，8,091 单达标。先预热 7 天，再逐日规划。每次只用截至前日 16 时的信息估计午夜积压。独立枚举每日 42,924 种合法班次组合，89 天的最低成本均与 MILP 一致。这只验证单日计划目标，尚未测算相对固定排班的节省。
+
+![日需求、排班产能与4小时完成率](reports/staffing/01_service.png)
+
+**为什么没达到 95%？** 每日最多处理 250 单。即使忽略到达时刻、每天充分利用产能，8 月 4–25 日每天仍至少有 250 单隔夜积压。严格先进先出时，这些天 00–20 时到达的 4,519 单必然超时。因此这段历史订单流的完成率至多为 **76.16%**。这是上界，不能视为可实现水平。[逐日下界](reports/staffing/capacity_bound.csv) · [积压图](reports/staffing/02_bound.png)
+
+**独立测试与验证期表现不同。** 预先冻结的四小时 M6 拆分方案在独立测试期的小时 WAPE 为 34.23%，高于直接预测的 32.26%。峰时欠预测率为 21.09%，低于直接预测的 23.50%。本次排班沿用冻结方案，未按测试成绩换模。[预测对照](reports/holdout/scenarios.csv) · [冻结配置](configs/holdout_v1.json)
+
+[数学模型](reports/3.1_仓库人力排班MILP数学建模报告.docx) · [中文求解报告](reports/3.2_仓库人力排班优化与可行性验证.docx) · [排班代码](src/staffing.py) · [班次热力图](reports/staffing/05_shifts.png) · [89 天班表](reports/staffing/schedule.csv) · [指标汇总](reports/staffing/summary.csv)
+
+## 早期预测实验 · 验证期
 
 ![在相同时间尺度比较预测误差和峰时欠预测率](docs/validation.png)
-
-## 关键结果
 
 2018 年 4–5 月验证期包含 **61 个预测日、13,812 笔订单、1,464 个小时和 366 个四小时块**。下表按同一行比较 WAPE，越低越好。不同粒度汇总时正负误差会相互抵消。
 
@@ -32,7 +44,7 @@ WAPE 为绝对误差总和除以实际总量。峰时欠预测率为峰时正缺
 3. [滚动回测](src/baselines.py)。[机器学习模型](src/ml.py)每日扩展训练集，只纳入已结束的标签，包括此前已结束的验证期数据。拆分时仅用预测块总量，按过去 8 周相同星期、相同时段的小时订单量加一平滑分配。
 4. [解释与消融](src/opt_reference.py)。逐组删特征后重训，使用 TreeSHAP 解释逐窗预测。对比四个分位数，排序修正交叉，另行检查校准。
 
-训练数据始于 2017-02-01，预热后首个目标日为 2017-03-30。验证期为 2018-04-01 至 05-31。**2018-06-01 至 08-28 留作独立测试**。全量时间网格已做完整性检查，本版未报告测试集预测成绩。
+训练数据始于 2017-02-01，预热后首个目标日为 2017-03-30。验证期为 2018-04-01 至 05-31。**2018-06-01 至 08-28 为独立测试期**。全量时间网格已做完整性检查，独立测试成绩见页首。
 
 ![两套参数的特征消融对照](reports/optimization/03_ablations.png)
 
@@ -45,12 +57,13 @@ WAPE 为绝对误差总和除以实际总量。峰时欠预测率为峰时正缺
 | 数据质量、双粒度时间序列、探索分析及防泄漏测试 | 已完成 |
 | M0–M3 统计基准、M4 岭回归、M5 随机森林、M6–M8 LightGBM | 已完成 |
 | Optuna、特征消融、TreeSHAP、多分位数与校准检查 | 已完成 |
-| 独立测试与预测方案冻结 | 计划中 |
-| 有预算与班次约束的人力排班、积压仿真 | 仅有[模拟参数](configs/scenarios.json)，尚未求解 |
+| 独立测试与预测方案冻结 | 已完成 |
+| 有预算与班次约束的人力排班、积压仿真 | 已完成基准情景 |
+| 3.3 固定排班对照与资源情景实验 | 计划中 |
 | Decision Agent、工具调用与策略评估 | 计划中 |
 
 ## 复现与数据来源
 
-[环境与复现步骤](docs/reproduce.md) · [字段与时间边界](docs/contract.md) · [逐组评分](reports/ml/scores.csv) · [中文离线报告压缩包](https://github.com/norilee-ship-it/supply-chain-decision-agent/releases/download/v0.1.0/forecasting-reports-v0.1.0.zip)
+[环境与复现步骤](docs/reproduce.md) · [字段与时间边界](docs/contract.md) · [逐组评分](reports/ml/scores.csv) · [v0.1.0 历史验证报告](https://github.com/norilee-ship-it/supply-chain-decision-agent/releases/download/v0.1.0/forecasting-reports-v0.1.0.zip)
 
 数据来自 Olist 的 [Brazilian E-Commerce Public Dataset](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce)。见[来源与使用说明](DATA_NOTICE.md)。公开仓库不含原始订单、本地数据库和虚拟环境。

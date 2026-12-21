@@ -1,0 +1,109 @@
+{
+  "version": "olist-2.6-v1",
+  "parent": "50ad5168d5053f1a939cb2589026ffc6ca4197cf",
+  "frozen_utc": "2026-12-21T07:09:35.825029+00:00",
+  "start": "2018-06-01",
+  "stop_exclusive": "2018-08-29",
+  "cutoff": "D-1 16:00",
+  "history": "expanding daily, only labels with end <= as_of; no within-day revision",
+  "horizons": [
+    1,
+    4
+  ],
+  "threshold_gt": {
+    "1": 15,
+    "4": 56
+  },
+  "features": [
+    "hour",
+    "weekday",
+    "month",
+    "weekend",
+    "week_slot",
+    "hour_sin",
+    "hour_cos",
+    "weekday_sin",
+    "weekday_cos",
+    "lag24_known",
+    "lag24_safe",
+    "lag48",
+    "lag168",
+    "lag336",
+    "same_4w_mean",
+    "same_4w_median",
+    "same_4w_range",
+    "same_8w_mean",
+    "same_8w_median",
+    "same_8w_range",
+    "roll_7d_mean",
+    "roll_7d_std",
+    "roll_7d_zero",
+    "roll_7d_max",
+    "roll_28d_mean",
+    "roll_28d_std",
+    "roll_28d_zero",
+    "roll_28d_max",
+    "trend_gap"
+  ],
+  "M0": "lag168",
+  "M2": "same_8w_mean",
+  "M5": {
+    "n_estimators": 60,
+    "max_depth": 12,
+    "min_samples_leaf": 8,
+    "max_features": 0.7,
+    "random_state": 24,
+    "n_jobs": 1
+  },
+  "lightgbm": {
+    "n_estimators": 100,
+    "learning_rate": 0.05,
+    "num_leaves": 15,
+    "min_child_samples": 40,
+    "reg_lambda": 2.0,
+    "random_state": 24,
+    "n_jobs": 1,
+    "verbosity": -1,
+    "deterministic": true,
+    "force_col_wise": true,
+    "colsample_bytree": 1.0
+  },
+  "M6": "regression",
+  "slim": "M6 without all same_* features",
+  "quantiles": [
+    50,
+    70,
+    80,
+    90
+  ],
+  "postprocess": "clip negative to zero; sort Q predictions per row to R",
+  "allocation": "8 prior same weeks, (position sum + 1)/(block sum + 4), predicted totals only",
+  "primary": "4h M6 allocated to hours using historical shares",
+  "rationale": "Validation hourly WAPE 31.08% vs direct M6 31.86%, bias +0.92% vs +2.94%. Retain full features given uncertain ablation effects.",
+  "staffing_scenarios": [
+    "primary",
+    "direct_M6",
+    "direct_Q50",
+    "direct_R70",
+    "direct_R80",
+    "direct_R90"
+  ],
+  "metrics": [
+    "hourly WAPE primary",
+    "MAE",
+    "RMSE",
+    "Bias",
+    "peak shortfall",
+    "coverage",
+    "pinball",
+    "monthly",
+    "daily paired circular bootstrap 7 days 5000 draws seed 26 vs direct M2, direct M6 and allocated M0"
+  ],
+  "decision": "Report all candidates. Do not change primary on test ranking. Compare fixed routes in simulation. No cost or staffing claims.",
+  "files": {
+    "src/holdout.py": "d5728724e8578d12a4a7e57264293c227dd70a193b19513689925fed5cc4f64d",
+    "src/features.py": "51afc8b70c7a4be096273c22c0a0c916148bc08fe36d4c3d6ba91341787106e3",
+    "src/baselines.py": "42d9ac7547ad8687d4ba6569264c337fe08796450cc33fca37250d0ca4ae34bf",
+    "requirements-lock.txt": "b9998a507573601b484cbc4eb7bbf08824266a30647e19bafce9b8e9f7815c51"
+  }
+}

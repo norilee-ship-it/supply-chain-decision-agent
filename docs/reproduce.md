@@ -1,4 +1,4 @@
-# Reproduce v0.1.0 · 复现实验
+# Reproduce through stage 3.2 · 复现实验
 
 Tested on Windows, Python 3.13, PowerShell and Microsoft YaHei for Chinese plots. Run at the repository root. The scripts use relative paths. Model fitting runs locally on CPU with up to six workers.
 
@@ -28,7 +28,9 @@ $steps = @(
     "prepare", "eda", "features",
     "baselines", "baseline_report",
     "ml", "ml_scores", "ml_report",
-    "optimize", "opt_reference", "opt_scores", "opt_report"
+    "optimize", "opt_reference", "opt_scores", "opt_report",
+    "holdout", "holdout_scores", "holdout_report",
+    "staffing", "staffing_charts"
 )
 foreach ($step in $steps) {
     & $py -m "src.$step"
@@ -38,9 +40,9 @@ foreach ($step in $steps) {
 & $py -m src.validation_plot
 ```
 
-The full suite requires the generated datasets and predictions. The release was checked with 39 tests. The first run rebuilds local outputs, including selected summary tables in Git. Library, font and hardware differences can affect timing, plots and numerical rounding. Report narratives refer to this fixed snapshot. Training and validation are chronological. Holdout rows exist for grid checks only.
+The full suite requires the generated datasets and predictions. The release was checked with 49 tests. The first run rebuilds local outputs, including selected summary tables in Git. Library, font and hardware differences can affect timing, plots and numerical rounding. Report narratives refer to this fixed snapshot. Training and validation are chronological. Keep the committed protocol. Do not rerun freeze_holdout.
 
-完整测试依赖前序产物，先运行建表与预测步骤。运行会重建部分已提交的汇总表，环境变化可能影响图形与浮点舍入。报告文字对应本版数据。完整时间网格包含测试期，预测实验只对验证期评分。
+完整测试依赖前序产物，先运行建表与预测步骤。运行会重建部分已提交的汇总表，环境变化可能影响图形与浮点舍入。报告文字对应本版数据。保留已提交的冻结配置，请勿重新运行 freeze_holdout。详见[独立测试](holdout.md)与[排班回放](staffing.md)。
 
 ## Inspect · 查看结果
 
