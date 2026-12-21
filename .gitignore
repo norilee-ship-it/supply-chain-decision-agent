@@ -5,3 +5,20 @@ data/
 *.duckdb*
 .env
 .vscode/
+.env.*
+*.pem
+*.key
+*.log
+*.zip
+.idea/
+# Keep detailed local exports out of source control
+reports/*/*.html
+reports/*/*.csv
+!reports/*/scores.csv
+!reports/*/summary.csv
+!reports/*/first52.csv
+!reports/*/dictionary.csv
+!reports/optimization/ablation.csv
+!reports/optimization/quantiles.csv
+!reports/optimization/crossing.csv
+!reports/optimization/importance.csv
